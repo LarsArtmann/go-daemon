@@ -24,8 +24,11 @@ nix run .#test
 nix run .#check-readme      # compiles the README quickstart snippet (run from repo root)
 nix run .#check-docs        # repo docs gate: dprint check + row completeness + strike presence + FEATURES counts (scripts/check-docs.sh)
 nix run github:Artmann-Technologies/docs-gates/bfdefbaf73d668fd4b2aab787ddecee7dc046d56 -- run .  # full docs-health battery, rev-pinned like CI (freshness, annotate, routing, cadence, glossary; see Gotchas)
-nix develop -c govulncheck ./...   # with the devShell's Go 1.27.3 it reports the stdlib CVE-2026-97054 finding
-bash scripts/pre-publish-audit.sh  # trust scan for repo flips: history secrets + private paths + licenses (exits 0 since the flip)
+nix develop -c govulncheck ./...   # the devShell builds Go 1.27.4: reports no vulnerabilities since 2026-11-28
+nix develop -c check-scripts       # bash -n + shellcheck over every scripts/*.sh (also a release-check and CI step)
+scripts/consumer-smoke.sh          # go get the newest v* tag in a scratch module through the proxy, build, run (pass vX.Y.Z for a release)
+bash scripts/pre-publish-audit.sh  # trust scan: history secrets + private paths + licenses (exits 0 since the flip; CI runs it weekly)
+scripts/erraudit-audit.sh          # error-handling audit: pinned erraudit, diffed against scripts/erraudit-baseline.txt (private module: needs its git access)
 nix flake check --no-build --all-systems  # evaluates every listed system (see Gotchas)
 nix fmt                      # nix files only; markdown/json/yaml: nix develop -c dprint fmt
 ```
@@ -36,18 +39,23 @@ the awk in a second place). The docs gate logic lives in
 `scripts/check-docs.sh` for the same reason: the flake app, CI, and humans
 all run that one script. The release gate is the same idea one level up:
 `scripts/release-check.sh` is the ordered list of every CI step (actionlint,
-build, README, vet, race tests + coverage floor, govulncheck, lint, nix
-build, all-systems flake check, both docs gates), it reports every gate
-before exiting non-zero, and CI runs that list step by step. A new CI step
-is added to the script in the same commit.
+shell scripts, build, README, vet, shuffled race tests + coverage floor,
+govulncheck, lint, nix build, all-systems flake check, both docs gates), it
+reports every gate before exiting non-zero, and CI runs that list step by
+step. A new CI step is added to the script in the same commit. Two workflows
+run off the push path, both also on `workflow_dispatch`: `nightly.yml`
+(fifteen shuffled race runs) and `security.yml` (weekly gitleaks over the
+full history plus the pre-publish audit). A release-shaped `v*` tag also
+runs `scripts/consumer-smoke.sh` against the tag.
 
 **The language floor is `go 1.27.2`.** v0.5.0 raised it deliberately:
 go-codec v0.3.3 declares `go 1.27.2` as its version contract, so the floor
 cannot be lowered without downgrading the dependency (v0.4.x carried a
 patch floor by accident; v0.5.0 made it policy). Consumers on an older
 patch get Go's automatic toolchain switch, or must upgrade under
-`GOTOOLCHAIN=local`. `encoding/json/v2` is GA there. The flake pins
-nixpkgs `go_1_27`, which was still 1.27.3 on 2026-11-27. Ambient go on
+`GOTOOLCHAIN=local`. `encoding/json/v2` is GA there. The flake builds Go
+1.27.4 from source (an override on nixpkgs `go_1_27`, which was still
+1.27.3 on 2026-11-27). Ambient go on
 this machine may differ — run `go version` (or trust the editor's gopls
 diagnostics) BEFORE writing code; bare `go` that refuses means use
 `nix shell nixpkgs#go_1_27` or `nix develop`.
@@ -55,10 +63,11 @@ diagnostics) BEFORE writing code; bare `go` that refuses means use
 **Build with Go 1.27.4+, because 1.27.3 and earlier carry
 CVE-2026-97054 / GO-2026-6859** (net/http MaxBytesReader header race →
 server crash; it spans 87 reachable net/http symbols, so the
-reachability trace is nearly all of `socket.go`). CI pin `1.27.4`;
-nixpkgs was still shipping `go_1_27 = 1.27.3` on 2026-11-27, so the
-devShell's govulncheck reports that stdlib finding until nixpkgs catches
-up — bump the flake's Go then, and do not treat the finding as ours.
+reachability trace is nearly all of `socket.go`). CI pins `1.27.4`, and
+since 2026-11-28 so does the flake (`goPkg` in flake.nix overrides the
+source tarball; nixpkgs was still shipping `go_1_27 = 1.27.3`). Drop the
+override once nixpkgs ships 1.27.4 or newer: compare `nix eval
+nixpkgs#go_1_27.version` with `go version` in the devShell.
 
 **The default JSON codec is the json/v2 backend, and the module cannot
 build with it disabled.** go-codec v0.3.3 compiles `json_compat_v2.go`
@@ -83,13 +92,24 @@ toolchain; probe behavior, not the tag.
 - Functional options (`WithXxx`) for configuration; no panics in library code.
 - Error construction is stdlib-only (`errors.New` sentinels, `fmt.Errorf` +
   `%w` wraps, explicit `_ =` for best-effort cleanup): no samber/oops, no
-  coded-error wrappers. erraudit audit runs (`--no-suppress` plus the
-  enforce flags) surface these as findings — known-dismissed (reviewed
-  2026-10-01, 0/26 actionable). Do not migrate sentinels or wrap-style
+  coded-error wrappers. erraudit's audit mode lists these as findings; each
+  dismissed group carries its reason in `scripts/erraudit-baseline.txt`. Do
+  not migrate sentinels or wrap-style
   errors without a cross-repo decision: project-discovery-daemon asserts
   on `Validate()` error-message substrings (its metrics_test.go), making
   message wording a consumer-visible contract, and it pins this repo by
   rev.
+- erraudit has two modes. Lint mode (`erraudit lint ./... --type-aware`,
+  what editors run) honors `//nolint` and its heuristics: the everyday
+  check. Audit mode (`scripts/erraudit-audit.sh`: `--no-suppress` plus every
+  enforce flag) also shows the intentional patterns above, so its output is
+  only useful against the baseline. Run it after a Go toolchain bump, after
+  bumping `erraudit_version` in the script, and before calling an
+  error-handling change done. A new finding is fixed or dismissed with a
+  written reason: `--write` adds the row with a TODO reason and the plain
+  run stays red until it is replaced. Changing the stdlib-only policy itself
+  is the cross-repo decision above. The tool's module is private, so the
+  audit is a local command, not a CI gate.
 - Lifecycle ordering is a CONTRACT (see `Lifecycle` doc comment in
   socket.go): clean → Startup → listen/chmod → OnListen → READY → watchdog →
   serve → STOPPING → drain → remove socket → OnShutdown → startup cleanup.
@@ -267,6 +287,38 @@ toolchain; probe behavior, not the tag.
   for a whole session after the negotiation test fix). When LSP output
   contradicts a green CLI gate, `lsp_restart` clears the cache; the CLI
   (`golangci-lint run`, `go build`) is authoritative.
+- **A new file referenced from `flake.nix` must be known to git before any
+  nix command runs.** `${./scripts/new.sh}` makes nix copy the file out of
+  the git tree, and while it is untracked every `nix develop`, `nix run` and
+  `nix eval` in the checkout fails with `Path '...' is not tracked by Git`.
+  Register it first (`git add -N <file>`), then evaluate; it blocked three
+  parallel workers for minutes on 2026-11-28.
+- **`actions/checkout` is shallow by default.** Any CI step that resolves
+  tags or old commits needs `fetch-depth: 0`: the docs battery's annotate
+  gate checks the tags and hashes that archived verdicts cite (three red
+  master pushes before the fix), and the consumer smoke lists release tags.
+  Both jobs have it since 2026-11-28.
+- **The pre-publish audit's private-path scan reads this file.**
+  `scripts/pre-publish-audit.sh` greps every `*.md`, `*.yml`, `*.nix`,
+  `*.go` and `*.mod` outside `docs/status` and `docs/planning` for its three
+  private-path patterns (section 2 of the script) and fails the weekly CI
+  job on a hit. Describe those patterns here, never quote them.
+- **The CI nix job's cache step is best-effort.**
+  `nix-community/cache-nix-action` stores the Nix store in the GitHub Actions
+  cache under `continue-on-error`: a throttled cache leaves a cold build,
+  never a red gate. Magic Nix Cache is retired upstream and was throttled by
+  that same cache API in another repository of this owner; cachix needs an
+  account there.
+- **`check-docs` has a fresh-report rule and a self-test.** A status report
+  dated today or yesterday (local or UTC clock) is exempt from the
+  strike-presence check; older reports must carry `~~`. The gate first runs
+  `scripts/check-rows_test.py`, so a regression in the row checker fails
+  instead of silently un-guarding the docs.
+- **Lint tools can under-report.** On 2026-10-05 art-dupl reported 2
+  sites of the nil-logger defaulting pattern in `notify.go`, but there
+  were 3 (it missed the `Watchdog` one). Before accepting a finding as
+  "the only occurrence", verify the count with `rg`, not with a clean
+  lint run.
 - **Fuzz corpora are seed-only by policy** (`FuzzResolveResponseCodec`,
   `FuzzParseSSEData`): the `f.Add` seeds are committed, crash corpora are
   not. If a fuzz run ever finds a crash, commit the crashing input to the

@@ -37,9 +37,13 @@ golangci-lint fmt && golangci-lint run ./...
 ## Before you open a PR
 
 - Every gate above must pass; `nix develop -c release-check` runs exactly
-  the CI list, and CI runs the same checks (build, vet, race suite with an
-  80% coverage floor, vulnerability scan, lint, README compile check, nix
-  build + `nix flake check --no-build --all-systems`, both docs gates).
+  the CI list, and CI runs the same checks (build, vet, shuffled race suite
+  with an 80% coverage floor, vulnerability scan, lint, shell-script check,
+  README compile check, nix build + `nix flake check --no-build
+  --all-systems`, both docs gates).
+- Two more workflows run off the push path, both also on demand: a nightly
+  soak (fifteen shuffled race runs) and a weekly security scan (gitleaks over
+  the full history plus `scripts/pre-publish-audit.sh`).
 
 ## Releases
 
@@ -51,10 +55,13 @@ git tag -a v0.X.Y -m "v0.X.Y"
 git push origin v0.X.Y
 ```
 
-Pushing a `v*` tag runs the full CI workflow on the tagged tree; the Go
-module proxy serves the version once that run is green. Never move or
-re-tag a published version: a released wire shape is a contract, so a fix
-goes into the next version.
+Pushing a release-shaped tag (`vX.Y.Z`) runs the full CI workflow on the
+tagged tree and ends it with `scripts/consumer-smoke.sh`: a scratch module
+resolves the version through the Go module proxy, builds against it and runs
+it. The release is real once that run is green; to re-check the newest
+release later, run the workflow on demand. Never move or re-tag a published
+version: a released wire shape is a contract, so a fix goes into the next
+version.
 
 - Lifecycle ordering is a contract — see the `Lifecycle` doc comment in
   `socket.go`. Do not reorder stages; the hook-ordering test pins it.
@@ -66,6 +73,10 @@ goes into the next version.
   `FormatDurationAsNano(true)`, or `encoding/json`-backed code) through
   `WriteJSONWithCodec`, `WriteErrorfWithCodec`, or `WithJSONCodec` — never
   rely on the backend go-codec happened to compile.
+- Error message wording is consumer-visible API: the primary consumer
+  (project-discovery-daemon) asserts on substrings of `Validate()` error
+  messages (its `metrics_test.go`), so rewording any error string is a
+  behavior change that the release's CHANGELOG entry must call out.
 - Table-driven tests lead with a `name` field; rows must match the struct
   arity.
 - Add tests for behavior changes; a red test is either a broken test or a

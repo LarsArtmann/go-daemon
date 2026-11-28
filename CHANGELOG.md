@@ -32,6 +32,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `JSONv2Codec`, and godoc examples for `JSONv2Codec`,
   `WriteJSONWithCodec` and `WriteErrorfWithCodec`. `FuzzResolveResponseCodec`
   now also runs with an injected `JSONv2Codec` request codec.
+- `scripts/consumer-smoke.sh`: resolves a released version through the Go
+  module proxy in a scratch module, builds a consumer against it and runs
+  it. CI runs it for every release-shaped `v*` tag, and for the newest tag on
+  a manual run.
+- A nightly workflow (`.github/workflows/nightly.yml`): fifteen shuffled
+  race runs per night, so a timing or order flake surfaces as a red run with
+  its seed in the log.
+- A security-scan workflow (`.github/workflows/security.yml`, weekly and on
+  demand): gitleaks over the full history, plus `scripts/pre-publish-audit.sh`.
+- `nix develop -c check-scripts` (`scripts/check-scripts.sh`): `bash -n` and
+  shellcheck over every `scripts/*.sh`, also a step of `release-check` and CI.
+- `scripts/erraudit-audit.sh`: erraudit v0.8.0 in audit mode, pinned and
+  diffed against `scripts/erraudit-baseline.txt`, the list of every dismissed
+  finding group with its reason (`scripts/erraudit-baseline.py` compares, and
+  has tests).
+- Tests for `scripts/check-rows.py` (`scripts/check-rows_test.py`): a negative
+  corpus and a seeded property test, run inside `check-docs`.
+- A pull request template with the release-check checkbox.
+- Tests for the flight-recorder failure paths: a failed construction leaves
+  the registry untouched, and a duplicate registration returns an error.
 
 ### Changed
 
@@ -43,6 +63,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   finding in a dependency fails the gate.
 - CI now also runs on `v*` tags (a release is verified on the tagged tree)
   and runs the full rev-pinned docs-health battery, not only `check-docs`.
+- `NewFlightRecorder` registers its Prometheus metrics only after the recorder
+  was created, and returns `register flight recorder metrics: ...` instead of
+  panicking when the registry already holds them.
+- Tests run with `-shuffle=on` in CI and in `release-check`.
+- `check-docs`: the FEATURES row total is pinned next to the per-label counts,
+  and a status report dated today or yesterday is exempt from the
+  strike-presence rule (a brand-new report has nothing to strike yet).
+- The SSE dispatch table names the WHATWG rule each row pins.
+- The CI nix job caches the Nix store in the GitHub Actions cache. The step is
+  best-effort: a cache failure leaves a cold build, never a red gate.
+- `scripts/pre-publish-audit.sh` redacts: gitleaks runs with `--redact`, and
+  the manual pattern pass prints the rule and the path only
+  (`PRE_PUBLISH_SHOW_HITS=1` shows the lines).
+- `docs/supervision.md` cites `sd_notify(3)`, the `JSONv2Codec` doc comment
+  explains why it cannot satisfy go-codec's `DeterministicCodec`, and
+  CONTRIBUTING states that error message wording is consumer-visible API.
 
 - **The repository is public.** Modules now resolve through the Go proxy,
   pkg.go.dev indexes the package, and CI runs on the free tier (every
@@ -86,6 +122,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (historical docs, `CHANGELOG.md`, the script itself) instead of masking
   matching lines, so a real reference can no longer hide behind a mention of
   an excluded path.
+- The CI nix job checks out the full history, so the docs battery can resolve
+  the tags and commits its archived verdicts cite; every master push was red
+  on that step before.
+- The pre-publish audit's manual pattern pass printed the matched lines. In a
+  public CI log that could have printed a real secret.
 
 ## [0.5.0] - 2026-11-27
 

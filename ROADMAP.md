@@ -113,6 +113,12 @@ consumers whose nixpkgs still ships 1.27.3); the README and SECURITY.md
 carry the build-with-1.27.4 requirement until the toolchain supply catches
 up.
 
+Developer-experience follow-ups from the 2026-11-28 session: a
+`release-check --require-clean` mode (refuse to vouch for a dirty tree), and
+a binary overlay for the Go toolchain, so the first `nix develop` in a fresh
+store does not compile Go from source. CI no longer pays that cost on every
+push: its nix job caches the store in the GitHub Actions cache.
+
 ## Open questions
 
 - When a client refuses every mentioned encoding (`q=0` across the board),

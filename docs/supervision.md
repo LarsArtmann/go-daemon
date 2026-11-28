@@ -137,4 +137,6 @@ ReadWritePaths=/run/mydaemon
 
 The socket is `0600` by default, so only the owning user may connect; unit
 hardening narrows what a compromised daemon process can otherwise reach. See
-`systemd.exec(5)` for the full set of sandboxing directives.
+`systemd.exec(5)` for the full set of sandboxing directives. The
+notification messages the daemon sends (`READY=1`, `STOPPING=1`,
+`WATCHDOG=1`) follow the protocol defined in `sd_notify(3)`.
