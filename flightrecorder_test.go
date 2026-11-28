@@ -444,6 +444,85 @@ func TestFlightRecorder_SnapshotFailingWriter(t *testing.T) {
 	}
 }
 
+// TestFlightRecorder_RegistrationFailure tests that a failed metric
+// registration returns an error instead of panicking: with MustRegister a
+// second call on the same registry would abort the process.
+func TestFlightRecorder_RegistrationFailure(t *testing.T) {
+	t.Parallel()
+
+	flightRecorderMu.Lock()
+	t.Cleanup(flightRecorderMu.Unlock)
+
+	reg := prometheus.NewRegistry()
+	logger := slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil))
+
+	fr, err := NewFlightRecorder(FlightRecorderOptions{}, logger, reg)
+	if err != nil {
+		t.Fatalf("first NewFlightRecorder: %v", err)
+	}
+
+	t.Cleanup(fr.Stop)
+
+	_, err = NewFlightRecorder(FlightRecorderOptions{}, logger, reg)
+	if err == nil {
+		t.Fatal("expected error from duplicate registration, got nil")
+	}
+
+	if !strings.Contains(err.Error(), "register flight recorder metrics") {
+		t.Fatalf("error should be wrapped via register wrapper: got %v", err)
+	}
+
+	if _, ok := errors.AsType[prometheus.AlreadyRegisteredError](err); !ok {
+		t.Fatalf("error should wrap prometheus AlreadyRegisteredError: got %v", err)
+	}
+}
+
+// TestFlightRecorder_CreateFailure tests the flightrecorder.New failure path:
+// a negative MinAge survives withDefaults (only zero is replaced) and the
+// library's config validation rejects minAge <= 0. The registry must stay
+// untouched — no flight_recorder metrics may be registered on a failed
+// construction.
+func TestFlightRecorder_CreateFailure(t *testing.T) {
+	t.Parallel()
+
+	flightRecorderMu.Lock()
+	t.Cleanup(flightRecorderMu.Unlock)
+
+	reg := prometheus.NewRegistry()
+
+	fr, err := NewFlightRecorder(
+		FlightRecorderOptions{MinAge: -1 * time.Second},
+		slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil)),
+		reg,
+	)
+	if err == nil {
+		if fr != nil {
+			t.Cleanup(fr.Stop)
+		}
+
+		t.Fatal("expected error from invalid MinAge, got nil")
+	}
+
+	if fr != nil {
+		t.Fatal("expected nil recorder on construction failure")
+	}
+
+	if !strings.Contains(err.Error(), "create flight recorder") {
+		t.Fatalf("error should be wrapped as create failure: got %v", err)
+	}
+
+	mfs, gerr := reg.Gather()
+	if gerr != nil {
+		t.Fatalf("gather metrics: %v", gerr)
+	}
+
+	for _, mf := range mfs {
+		if strings.Contains(mf.GetName(), "flight_recorder") {
+			t.Fatalf("registry should have no flight_recorder metrics after failure, found %q", mf.GetName())
+		}
+	}
+}
+
 func TestFlightRecorder_MetricPrefix(t *testing.T) {
 	t.Parallel()
 

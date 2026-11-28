@@ -213,7 +213,6 @@ func NewFlightRecorder(
 		Help:    "Time taken to capture a flight recorder snapshot.",
 		Buckets: []float64{0.001, 0.01, 0.05, 0.1, 0.5, 1.0},
 	})
-	reg.MustRegister(snapshotsTotal, snapshotDuration)
 
 	// Map daemon options to library options.
 	frOpts := []flightrecorder.Option{
@@ -265,6 +264,18 @@ func NewFlightRecorder(
 	recorder, err := flightrecorder.New(frOpts...)
 	if err != nil {
 		return nil, fmt.Errorf("create flight recorder: %w", err)
+	}
+
+	// Register only after the recorder exists so a failed construction leaves
+	// the caller's registry untouched (and a retry on the same registry does
+	// not panic on duplicate registration). Register (not MustRegister) keeps
+	// the no-panics-in-library-code convention.
+	if err := reg.Register(snapshotsTotal); err != nil {
+		return nil, fmt.Errorf("register flight recorder metrics: %w", err)
+	}
+
+	if err := reg.Register(snapshotDuration); err != nil {
+		return nil, fmt.Errorf("register flight recorder metrics: %w", err)
 	}
 
 	return &FlightRecorder{ //nolint:exhaustruct // autoTriggered/lastTraceNanos intentionally zero-valued
