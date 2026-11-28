@@ -1,0 +1,32 @@
+name: Nightly
+
+on:
+  schedule:
+    # 03:17 UTC daily: an off-the-hour minute avoids the top-of-hour cron
+    # congestion that delays GitHub-hosted scheduled runs.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  timing-soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out go-daemon
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.4"
+          cache: true
+
+      - name: Timing soak
+        # One CI run per push rarely reproduces a timing or order flake;
+        # fifteen shuffled race runs per night make one show up as a red run
+        # with the seed in the log, instead of as a consumer-side heisenbug.
+        run: go test ./... -race -count=15 -shuffle=on

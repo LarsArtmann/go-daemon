@@ -1,0 +1,98 @@
+# Security scans: the trust scans the 2026-11-27 private-to-public flip
+# depended on, now run on a schedule instead of only on a human's machine.
+# Both jobs walk the full git history, so they belong here and not on the
+# push path.
+#
+# scripts/pre-publish-audit.sh is the three-part pre-flip trust scan: secrets
+# in history (gitleaks plus a manual credential-pattern pass over every
+# blob), private-path references (personal home directories, Go-private module
+# pins, SSH-pinned git inputs) in the working tree, and a permissive-license
+# check over the build closure. Running it weekly and on demand keeps the
+# scans true after the flip: a later commit can re-introduce a private path,
+# and a history secret can be exposed by a detection rule added to gitleaks
+# after the commit landed. It also gives the next repository flip a CI-proven
+# runbook. The gitleaks job is the smaller, always-on guard: one tool, one
+# verdict, redacted output.
+
+name: Security scans
+
+on:
+  schedule:
+    # Weekly Monday rescan; the history never shrinks but detection rules do.
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Secrets in full history (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out go-daemon
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The scan needs every commit and tag.
+          fetch-depth: 0
+
+      - name: Assert scan target exists
+        run: |
+          count="$(git rev-list --all --count)"
+          echo "Commits in history: ${count}"
+          if [ "${count}" -lt 1 ]; then
+            echo "::error::no commits to scan"
+            exit 1
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.4"
+          cache: true
+        # Used only to install the pinned gitleaks binary.
+
+      - name: Install pinned gitleaks
+        run: |
+          go install github.com/gitleaks/gitleaks/v8@v8.30.1
+          "$(go env GOPATH)/bin/gitleaks" version
+
+      - name: Scan full git history
+        # --redact keeps a real secret out of the public run log; the weekly
+        # rescan catches detection rules added to gitleaks after a commit
+        # landed.
+        run: '"$(go env GOPATH)/bin/gitleaks" git --no-banner --redact -v .'
+
+  pre-publish-audit:
+    name: Pre-publish audit (secrets, private paths, licenses)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out go-daemon
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The audit scans every commit and blob in history.
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27.4"
+          cache: true
+        # Used only to install the pinned gitleaks binary.
+
+      - name: Install pinned gitleaks
+        # The audit script invokes `gitleaks` from PATH, so the GOPATH bin
+        # directory has to be on PATH, not just reachable by absolute path.
+        run: |
+          go install github.com/gitleaks/gitleaks/v8@v8.30.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          gitleaks version
+
+      - name: Run pre-publish audit
+        # The logic lives in the script, the same command a human runs
+        # before a repository flip, so CI and the runbook cannot drift.
+        run: bash scripts/pre-publish-audit.sh

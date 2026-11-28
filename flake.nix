@@ -126,11 +126,24 @@
               pkgs.actionlint
               pkgs.dprint
               pkgs.python3
+              pkgs.shellcheck
             ];
             text = with goEnv; ''
               export GOWORK="${GOWORK}"
               export GOTOOLCHAIN="${GOTOOLCHAIN}"
               ${lib.getExe pkgs.bash} ${./scripts/release-check.sh}
+            '';
+          };
+          # Shell-script gate (bash -n + shellcheck) over every scripts/*.sh.
+          # Like release-check, it ships in the devShell only; logic lives in
+          # scripts/check-scripts.sh so CI and this gate cannot drift.
+          check-scripts = pkgs.writeShellApplication {
+            name = "check-scripts";
+            runtimeInputs = [
+              pkgs.shellcheck
+            ];
+            text = ''
+              ${lib.getExe pkgs.bash} ${./scripts/check-scripts.sh}
             '';
           };
 
@@ -198,6 +211,7 @@
                 pkgs.actionlint
                 pkgs.dprint
                 gate
+                check-scripts
               ];
             }
             // goEnv

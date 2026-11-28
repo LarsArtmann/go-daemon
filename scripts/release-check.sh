@@ -3,17 +3,18 @@
 # on a push, in CI's order, so a red push is caught locally first:
 #
 #   1. actionlint          — workflow syntax
-#   2. go build            — every package compiles
-#   3. check-readme.sh     — the README quickstart compiles against the library
-#   4. go vet
-#   5. go test -race       — plus the coverage gate (80% of statements)
-#   6. govulncheck         — fails on any vulnerability in this module's own
+#   2. check-scripts.sh    — bash -n + shellcheck over every scripts/*.sh
+#   3. go build            — every package compiles
+#   4. check-readme.sh     — the README quickstart compiles against the library
+#   5. go vet
+#   6. go test -race       — plus the coverage gate (80% of statements)
+#   7. govulncheck         — fails on any vulnerability in this module's own
 #                            dependencies; stdlib findings are reported but
 #                            attributed to the toolchain (see below)
-#   7. golangci-lint
-#   8. nix build + nix flake check --no-build --all-systems
-#   9. check-docs.sh       — dprint, table rows, strikes, FEATURES counts
-#  10. docs-gates run .    — freshness, annotate, routing, cadence, vocabulary
+#   8. golangci-lint
+#   9. nix build + nix flake check --no-build --all-systems
+#  10. check-docs.sh       — dprint, table rows, strikes, FEATURES counts
+#  11. docs-gates run .    — freshness, annotate, routing, cadence, vocabulary
 #
 # Canonical invocation: `nix develop -c release-check` (supplies every tool
 # on CI's versions; `nix run` would not work, because it chdirs into the
@@ -75,12 +76,17 @@ else
 	failed+=("actionlint")
 fi
 
+run_step "shell scripts (bash -n + shellcheck)" bash scripts/check-scripts.sh
+
 run_step "go build" go build ./...
 run_step "README quickstart" bash scripts/check-readme.sh
 run_step "go vet" go vet ./...
 
 step "go test -race"
-if go test ./... -race -count=1 -covermode=atomic -coverprofile="$coverage_dir/coverage.out"; then
+# -shuffle=on randomizes test order every run: order dependencies surface
+# instead of hiding; Go prints the seed, so a failure is reproducible with
+# -shuffle=<seed>.
+if go test ./... -race -count=1 -shuffle=on -covermode=atomic -coverprofile="$coverage_dir/coverage.out"; then
 	finish_step "go test -race"
 else
 	echo "    FAILED: go test -race" >&2

@@ -17,7 +17,9 @@ fail=0
 
 echo "== 1/3 git-history secret scan"
 if command -v gitleaks >/dev/null 2>&1; then
-	if ! gitleaks git --no-banner -v . 2>&1 | tail -2; then
+	# --redact: the audit also runs in CI (.github/workflows/security.yml) on
+	# a public repository, so a finding must never print the secret itself.
+	if ! gitleaks git --no-banner --redact -v . 2>&1 | tail -2; then
 		fail=1
 	fi
 else
@@ -26,16 +28,42 @@ else
 fi
 
 echo "== 1b/3 manual credential-pattern pass over all blobs"
-mapfile -t oids < <(git rev-list --objects --all | awk 'NF>1{print $1}' | sort -u)
-for oid in "${oids[@]}"; do
-	hits=$(git cat-file blob "$oid" 2>/dev/null | grep -niE \
-		'/home/[a-z]+|git@github|ssh://|\.netrc|machine .+ login|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|xox[baprs]-|gh[pousr]_[A-Za-z0-9]{36}|AIza[0-9A-Za-z_-]{35}|[A-Za-z0-9+/]{60,}={0,2}' || true)
-	if [ -n "$hits" ]; then
-		path=$(git rev-list --objects --all | awk -v o="$oid" '$1==o{print $2; exit}')
-		echo "MANUAL-PATTERN hit in blob $oid ($path):"
-		echo "$hits" | head -5
-	fi
+# What generic rules miss: internal paths and remotes, .netrc-shaped content,
+# long high-entropy strings. Each pattern prints WHERE it matched and WHICH
+# rule, never the matched text, for the same reason as --redact above. Set
+# PRE_PUBLISH_SHOW_HITS=1 to see the lines during a local review.
+manual_patterns=(
+	"private-path=/home/[a-z]+"
+	"ssh-remote=git@github|ssh://"
+	"netrc=\.netrc|machine .+ login"
+	"aws-key=AKIA[0-9A-Z]{16}"
+	"private-key=-----BEGIN [A-Z ]*PRIVATE KEY"
+	"slack-token=xox[baprs]-"
+	"github-token=gh[pousr]_[A-Za-z0-9]{36}"
+	"google-key=AIza[0-9A-Za-z_-]{35}"
+	"long-base64=[A-Za-z0-9+/]{60,}={0,2}"
+)
+mapfile -t objects < <(git rev-list --objects --all | awk 'NF>1' | sort -u -k1,1)
+manual_hits=()
+for object in "${objects[@]}"; do
+	blob=$(git cat-file blob "${object%% *}" 2>/dev/null) || continue
+	for pattern in "${manual_patterns[@]}"; do
+		name="${pattern%%=*}"
+		# -e: the private-key pattern starts with dashes, which grep would
+		# otherwise read as options.
+		if grep -qiE -e "${pattern#*=}" <<<"$blob"; then
+			manual_hits+=("MANUAL-PATTERN ${name} in ${object#* }")
+			if [ "${PRE_PUBLISH_SHOW_HITS:-0}" = "1" ]; then
+				grep -niE -e "${pattern#*=}" <<<"$blob" | head -5
+			fi
+		fi
+	done
 done
+# One line per pattern and path: the same path is reported once per historical
+# version of its blob, which would bury the signal.
+if [ "${#manual_hits[@]}" -gt 0 ]; then
+	printf '%s\n' "${manual_hits[@]}" | sort -u
+fi
 
 echo "== 2/3 working-tree private-path scan"
 # Exclusions are FILE-scoped on purpose: a line-scoped pattern silently
@@ -60,7 +88,7 @@ if command -v go >/dev/null 2>&1; then
 		# The root module (this repo) has no version in the module graph;
 		# its license is the repo's own LICENSE file.
 		[ -z "$ver" ] && continue
-		f=$(ls "$MC/$mod@$ver"/LICENSE* 2>/dev/null | head -1)
+		f=$(find "$MC/$mod@$ver" -maxdepth 1 -name 'LICENSE*' -print -quit 2>/dev/null)
 		t=$(cat "$f" 2>/dev/null)
 		case "$t" in
 		*"Apache License"* | *"Permission is hereby granted"* | *"Redistributions of source code"* | *"redistributions of source code"* | *"Redistribution and use in source and binary forms"* | *"Mozilla Public License"*) ;;
