@@ -20,10 +20,10 @@
   (the DiscordSync adoption driver, feedback F3), default behavior unchanged.
 - **The docs corpus is annotated**: 117 open items across the archived
   reports now carry a verdict; `docs-gates run .` is 10/10 locally.
-- **Master CI is red right now, and that is mine**: the docs battery I added
-  to CI fails on the runner because `actions/checkout` is shallow (no tags,
-  no old commits), so three verdicts cannot resolve there. One-line fix
-  pending (`fetch-depth: 0`); see section d).
+- ~~**Master CI is red right now, and that is mine**: the docs battery I added~~
+  ~~to CI fails on the runner because `actions/checkout` is shallow (no tags,~~
+  ~~no old commits), so three verdicts cannot resolve there. One-line fix~~
+  ~~pending (`fetch-depth: 0`); see section d).~~ Fixed in `4fb37e5`: run 46149285996 is green on both jobs.
 
 ## Brutal self-review (asked first)
 
@@ -148,17 +148,17 @@ pushed). The nightly `-count=15` workflow is not written.
 
 ## d) TOTALLY FUCKED UP
 
-1. **Master CI is red on `de01414` (run 46134887171).** The docs battery
-   step fails with three `annotate` findings that do not exist locally:
-   `2026-09-30_10-33` line 106 "claims tag `v0.2.0`, which does not exist",
-   `2026-10-01_03-52` line 156 "`bd14443` does not resolve to a commit here",
-   `2026-10-01_09-59` line 152 "claims tag `v0.3.0`, which does not exist".
-   The runner's checkout is shallow. Fix: `fetch-depth: 0` on the nix job's
-   checkout (plus fetching tags), then a green run.
-2. **Master CI was already red on `27399f0` (run 46105865582).** I wired
-   the battery into CI while 85 archived items were still unharvested; the
-   local gate showed exactly that failure and the commit went out anyway
-   (pushed by the auto-commit daemon at 04:05).
+1. ~~**Master CI is red on `de01414` (run 46134887171).** The docs battery~~
+   ~~step fails with three `annotate` findings that do not exist locally:~~
+   ~~`2026-09-30_10-33` line 106 "claims tag `v0.2.0`, which does not exist",~~
+   ~~`2026-10-01_03-52` line 156 "`bd14443` does not resolve to a commit here",~~
+   ~~`2026-10-01_09-59` line 152 "claims tag `v0.3.0`, which does not exist".~~
+   ~~The runner's checkout is shallow. Fix: `fetch-depth: 0` on the nix job's~~
+   ~~checkout (plus fetching tags), then a green run.~~ done at `4fb37e5`: run 46149285996 is green.
+2. ~~**Master CI was already red on `27399f0` (run 46105865582).** I wired~~
+   ~~the battery into CI while 85 archived items were still unharvested; the~~
+   ~~local gate showed exactly that failure and the commit went out anyway~~
+   ~~(pushed by the auto-commit daemon at 04:05).~~ resolved: master has been green since run 46149285996.
 3. **A nextd test wrote into the real nextd ledger** during my bump
    verification. Pre-existing bug, my trigger. Fixed at the root in nextd;
    worth a check that no other nextd test reaches `$HOME`.
@@ -194,30 +194,30 @@ pushed). The nightly `-count=15` workflow is not written.
 
 ## f) Up to 50 things to get done next
 
-1. Give the CI nix job a full checkout (`fetch-depth: 0`, tags included)
-   so the docs battery can resolve the tags and commits its verdicts cite;
-   watch the run go green. Routed to TODO_LIST.md (Documentation and
-   gates: full checkout for the CI docs battery).
-2. Re-run the docs battery on the runner after item 1 and compare with the
-   local matrix; any finding that exists only on CI is a parity bug.
+1. ~~Give the CI nix job a full checkout (`fetch-depth: 0`, tags included)~~
+   ~~so the docs battery can resolve the tags and commits its verdicts cite;~~
+   ~~watch the run go green. Routed to TODO_LIST.md (Documentation and~~
+   ~~gates: full checkout for the CI docs battery).~~ done at `4fb37e5`
+2. ~~Re-run the docs battery on the runner after item 1 and compare with the~~
+   ~~local matrix; any finding that exists only on CI is a parity bug.~~ verified: CI run 46149285996 passed the battery on the runner, no finding exists only on CI
 3. Cut the release that carries `DeferReady`, the nil-codec fix and the
    wire-shape tests; bump both consumers to it. Routed to TODO_LIST.md
    (Release follow-ups).
 4. Push a real `v*` tag and confirm the tag-triggered CI run happens and
    is green; the tag trigger is untested. Routed to TODO_LIST.md (Release
    follow-ups: prove the tag trigger).
-5. Add `-shuffle=on` to the CI test step and to `release-check.sh`. Routed
-   to TODO_LIST.md (nightly `-count=15` and `-shuffle=on`).
-6. Write the nightly `-count=15` timing workflow. Same TODO row.
-7. Reproduce and fix the watchdog timing flake named in the archived
-   2026-10-04 report. Routed to TODO_LIST.md.
-8. Add shellcheck and `bash -n` gates for `scripts/*.sh`. Routed to
-   TODO_LIST.md.
-9. Add `scripts/pre-publish-audit.sh` as a `workflow_dispatch` job. Routed
-   to TODO_LIST.md.
-10. Add gitleaks as a scheduled CI job. Routed to TODO_LIST.md.
-11. Add a store cache to the CI nix job (magic-nix-cache or cachix). Routed
-    to TODO_LIST.md.
+5. ~~Add `-shuffle=on` to the CI test step and to `release-check.sh`. Routed~~
+   ~~to TODO_LIST.md (nightly `-count=15` and `-shuffle=on`).~~ done at `c7a357c`
+6. ~~Write the nightly `-count=15` timing workflow. Same TODO row.~~ done at `c7a357c`
+7. ~~Reproduce and fix the watchdog timing flake named in the archived~~
+   ~~2026-10-04 report. Routed to TODO_LIST.md.~~ done at `898e97e`: the poll-based assertion; the nightly soak in `c7a357c` keeps the flake visible
+8. ~~Add shellcheck and `bash -n` gates for `scripts/*.sh`. Routed to~~
+   ~~TODO_LIST.md.~~ done at `c7a357c`
+9. ~~Add `scripts/pre-publish-audit.sh` as a `workflow_dispatch` job. Routed~~
+   ~~to TODO_LIST.md.~~ done at `c7a357c`
+10. ~~Add gitleaks as a scheduled CI job. Routed to TODO_LIST.md.~~ done at `c7a357c`
+11. ~~Add a store cache to the CI nix job (magic-nix-cache or cachix). Routed~~
+    ~~to TODO_LIST.md.~~ done at `c7a357c`, with the GitHub Actions cache instead: Magic Nix Cache is retired and cachix needs an owner account
 12. Enable CodeQL default setup and non-provider secret patterns; needs a
     token with the security scope or a click in the repository settings.
     Routed to TODO_LIST.md (blocked on the owner).
@@ -225,27 +225,27 @@ pushed). The nightly `-count=15` workflow is not written.
 14. Float SystemNix's lock off the `ssh://` go-daemon inputs, then delete
     the `systemnix-ci-readonly` deploy key. Routed to TODO_LIST.md (repo:
     SystemNix).
-15. Add the pull request template with a ran-release-check checkbox. Routed
-    to TODO_LIST.md.
-16. Make the `check-docs` strike gate same-day-aware. Routed to TODO_LIST.md.
-17. Pin the FEATURES row total in `check-docs.sh`. Routed to TODO_LIST.md.
-18. Add a negative corpus or property test for `check-rows.py`. Routed to
-    TODO_LIST.md.
-19. Document the `DeterministicCodec` limitation on `JSONv2Codec`. Routed to
-    TODO_LIST.md.
-20. Add message-wording stability to the release checklist (`Validate()`
-    error strings are consumer API). Routed to TODO_LIST.md.
-21. Register flight-recorder metrics only after `flightrecorder.New`
-    succeeds. Routed to TODO_LIST.md.
-22. Pin the erraudit version and document the audit-vs-lint protocol.
-    Routed to TODO_LIST.md.
-23. Cross-reference `sse_conformance_test.go` and the dispatch table, and
-    tag the table rows with the WHATWG section. Routed to TODO_LIST.md.
-24. Cite `sd_notify(3)` in `docs/supervision.md`. Routed to TODO_LIST.md.
-25. Add the AGENTS gotcha that lint tools can under-report. Routed to
-    TODO_LIST.md.
-26. Re-check that Dependabot opens PRs on the public repo. Routed to
-    TODO_LIST.md.
+15. ~~Add the pull request template with a ran-release-check checkbox. Routed~~
+    ~~to TODO_LIST.md.~~ done at `22811e0`
+16. ~~Make the `check-docs` strike gate same-day-aware. Routed to TODO_LIST.md.~~ done at `9693636`
+17. ~~Pin the FEATURES row total in `check-docs.sh`. Routed to TODO_LIST.md.~~ done at `9693636`
+18. ~~Add a negative corpus or property test for `check-rows.py`. Routed to~~
+    ~~TODO_LIST.md.~~ done at `9693636`
+19. ~~Document the `DeterministicCodec` limitation on `JSONv2Codec`. Routed to~~
+    ~~TODO_LIST.md.~~ done at `697030f`
+20. ~~Add message-wording stability to the release checklist (`Validate()`~~
+    ~~error strings are consumer API). Routed to TODO_LIST.md.~~ done at `22811e0`
+21. ~~Register flight-recorder metrics only after `flightrecorder.New`~~
+    ~~succeeds. Routed to TODO_LIST.md.~~ done at `58f956e`
+22. ~~Pin the erraudit version and document the audit-vs-lint protocol.~~
+    ~~Routed to TODO_LIST.md.~~ done at `697030f`
+23. ~~Cross-reference `sse_conformance_test.go` and the dispatch table, and~~
+    ~~tag the table rows with the WHATWG section. Routed to TODO_LIST.md.~~ done at `73d5029`
+24. ~~Cite `sd_notify(3)` in `docs/supervision.md`. Routed to TODO_LIST.md.~~ done at `22811e0`
+25. ~~Add the AGENTS gotcha that lint tools can under-report. Routed to~~
+    ~~TODO_LIST.md.~~ done at `22811e0`
+26. ~~Re-check that Dependabot opens PRs on the public repo. Routed to~~
+    ~~TODO_LIST.md.~~ verified 2026-11-28: the config is valid (it opened PRs #1 to #3 before the flip), 0 open alerts, two direct updates waiting for the weekly run; the follow-up row stays in TODO_LIST.md
 27. Decide the branching-flow adopt/reject question. Routed to TODO_LIST.md
     (owner).
 28. Decide the public store front. Routed to TODO_LIST.md (owner, blocked).

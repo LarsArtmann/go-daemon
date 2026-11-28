@@ -161,14 +161,14 @@ _Owner gates first (1–6), then verification debt (7–13), then hardening
 6. Prove the check-readme negative test with a genuinely broken fixture (assert pre-state first).
 7. ~~First real CI run: validate check-readme + nix job on an actual runner (installer pin v23, cold-start timing).~~ done (CI run 46029274863 green on master 2026-11-27: check-readme and nix jobs) (docs-health pass 2026-11-28)
 8. Diagnose the ghost-edit failure mode (edit tool vs daemon race) instead of only working around it.
-9. ~~Add shellcheck + `bash -n` gates for `scripts/*.sh`.~~ routed to TODO_LIST.md (Add shellcheck and bash -n gates for the scripts directory, as a flake app and a CI step) (docs-health pass 2026-11-28)
+9. ~~Add shellcheck + `bash -n` gates for `scripts/*.sh`.~~ done at `c7a357c` (docs-health pass 2026-11-28)
 10. ~~Wire check-docs into CI (currently local-only).~~ done (`.github/workflows/ci.yml` nix job runs check-docs) (docs-health pass 2026-11-28)
-11. ~~Wire pre-publish-audit.sh as a `workflow_dispatch` job.~~ routed to TODO_LIST.md (Run scripts/pre-publish-audit.sh as a workflow_dispatch CI job) (docs-health pass 2026-11-28)
-12. ~~Add gitleaks as a scheduled CI job (post-billing).~~ routed to TODO_LIST.md (Add gitleaks as a scheduled CI job; CI billing is back since 2026-11-27) (docs-health pass 2026-11-28)
+11. ~~Wire pre-publish-audit.sh as a `workflow_dispatch` job.~~ done at `c7a357c` (docs-health pass 2026-11-28)
+12. ~~Add gitleaks as a scheduled CI job (post-billing).~~ done at `c7a357c` (docs-health pass 2026-11-28)
 13. Cover `Start()`'s chmod-failure branch (read-only-parent trick) or document why never.
 14. Decide on an injectable listener factory to cover the serve-error branch (API change — needs the owner's API-policy answer).
-15. ~~Add nix store caching to the CI nix job (magic-nix-cache or cachix) before minutes matter.~~ routed to TODO_LIST.md (Add nix store caching, magic-nix-cache or cachix, to the CI nix job) (docs-health pass 2026-11-28)
-16. ~~Make the FEATURES-count gate pin the row total, not just per-label counts.~~ routed to TODO_LIST.md (Make the FEATURES count gate in `scripts/check-docs.sh` pin the row total, not only per-label counts) (docs-health pass 2026-11-28)
+15. ~~Add nix store caching to the CI nix job (magic-nix-cache or cachix) before minutes matter.~~ done at `c7a357c` (docs-health pass 2026-11-28)
+16. ~~Make the FEATURES-count gate pin the row total, not just per-label counts.~~ done at `9693636` (docs-health pass 2026-11-28)
 17. Give check-docs strike-presence a freshness rule for brand-new reports.
     ~~19. Add `.readmecheck/` to .gitignore (crash-leave protection — the trap does not run on SIGKILL).~~ done — already present in .gitignore (verified 2026-11-27)
 18. Re-run `scripts/check-rows.py` over the two known by-design mixed historical tables if the owner ratifies splitting open rows into separate tables (supersedes the old §g2 question).
@@ -183,7 +183,7 @@ _Owner gates first (1–6), then verification debt (7–13), then hardening
 27. Consider a package-level godoc Example (overview example) alongside the two function examples.
 28. CONTRIBUTING: add check-docs + pre-publish-audit to the contributor command list.
 29. README: decide on badges (CI status is meaningless until CI runs; after flip they become useful).
-30. ~~ROADMAP: harvest new raw ideas from this session (nix cache strategy, CI expansion, script-gate suite).~~ routed to TODO_LIST.md (this section's items 9, 15 and 46 carry the three ideas) (docs-health pass 2026-11-28)
+30. ~~ROADMAP: harvest new raw ideas from this session (nix cache strategy, CI expansion, script-gate suite).~~ done at `c7a357c`: the three ideas shipped as the script gates, the audit and gitleaks workflows and the nix store cache (docs-health pass 2026-11-28)
 31. FEATURES.md: decide whether repo tooling (check-docs, pre-publish-audit) deserves a row — arguably meta, not product.
 32. SECURITY.md: revisit the supported-versions table at every release cut.
 33. Memo: add the private-minutes cost data point if the owner wants a billing number to decide with.
@@ -200,7 +200,7 @@ _Owner gates first (1–6), then verification debt (7–13), then hardening
 43. Cross-repo pointers theme 3 (README links out to consumers) — post-flip natural fit.
 44. Attempt to cover `WriteEncoded`'s Content-Type path for CBOR explicitly (only JSON stub asserted this session).
 45. Add a test asserting the `Vary` header is _added_ (not set) across multiple WriteEncoded calls (the CHANGELOG claim is untested).
-46. ~~Fuzz or property-test `check-rows.py` against adversarial tables (it guards docs; it deserves its own negative corpus).~~ routed to TODO_LIST.md (Add a negative corpus or property test for `scripts/check-rows.py`) (docs-health pass 2026-11-28)
+46. ~~Fuzz or property-test `check-rows.py` against adversarial tables (it guards docs; it deserves its own negative corpus).~~ done at `9693636` (docs-health pass 2026-11-28)
 47. After the flip: re-run `scripts/pre-publish-audit.sh` and strike the private-path known-red note from AGENTS.
 
 ## g) THREE QUESTIONS ONLY YOU CAN ANSWER

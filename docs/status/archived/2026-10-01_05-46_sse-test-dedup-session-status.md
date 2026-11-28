@@ -194,7 +194,7 @@ today.
 7. ~~Document the intentional overlap between `TestParseSSEData_CorpusConformance`~~
    ~~(sseparse oracle) and the dispatch table (hand-picked spec cases) —~~
    ~~one-line cross-reference, pre-empting a future "duplicate tests?" flag.~~
-   ~~Low/low.~~ routed to TODO_LIST.md (Add a one-line cross-reference in `sse_conformance_test.go` to the hand-picked dispatch table in `sse_test.go`) (docs-health pass 2026-11-28)
+   ~~Low/low.~~ done at `73d5029` (docs-health pass 2026-11-28)
 8. ~~Canonicalize the art-dupl flag combo (drop `--type-aware` when~~
    ~~`--suggest-generics` is set) in any wrapper/alias so the tool's warning~~
    ~~disappears. Low/low.~~ moot: this repo has no art-dupl wrapper or alias (only the dupl linter is configured) (docs-health pass 2026-11-28)
@@ -207,8 +207,8 @@ today.
     Med/low.
 11. ~~Confirm whether `.golangci.yml` here enables govet; if not, keep `go vet`~~
     ~~in the chain (it ran green today, standalone). Low/low.~~ resolved: govet stays in the golangci-lint v2 default set (no default override in `.golangci.yml`) and go vet runs in `.github/workflows/ci.yml` (docs-health pass 2026-11-28)
-12. Verify the daemon committed today's post-lint-fix state (sse_test.go fix
-    - AGENTS.md conventions + this report) with sane diffs. Low/low.
+12. ~~Verify the daemon committed today's post-lint-fix state (sse_test.go fix~~
+    ~~- AGENTS.md conventions + this report) with sane diffs. Low/low.~~ verified 2026-11-28: the 2026-10-01 edits to both files are in the history (commits of that day), so there is nothing left to check
 13. ~~Resolve the descriptive-commit policy (question g1) and record the~~
     ~~answer in AGENTS.md. Med/low.~~ done (AGENTS.md gotcha: commit descriptively yourself when a change matters) (docs-health pass 2026-11-28)
 
@@ -282,7 +282,7 @@ today.
 **Nice-to-have / brainstorm**
 
 37. ~~Tag dispatch-table rows with the spec section they pin (WHATWG~~
-    ~~eventstream processing) — in names or docs, owner's preference. Low/low.~~ routed to TODO_LIST.md (Tag the `sse_test.go` dispatch-table rows with the WHATWG section they pin) (docs-health pass 2026-11-28)
+    ~~eventstream processing) — in names or docs, owner's preference. Low/low.~~ done at `73d5029` (docs-health pass 2026-11-28)
 38. ~~`ExampleParseSSEData` for pkg.go.dev, seeded from the table rows.~~
     ~~Low/med.~~ done (`sse_example_test.go` carries ExampleParseSSEData) (docs-health pass 2026-11-28)
 39. Extract a `collectEvents` test helper only if a 4th inline closure usage

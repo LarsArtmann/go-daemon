@@ -122,7 +122,7 @@ Nothing destroyed — but two honest misses:
 12. ~~LOW — Consider `Type=notify-reload`/RELOAD support as a ROADMAP idea.~~ routed to ROADMAP.md (theme 2, raw idea: Type=notify-reload and RELOAD support) (docs-health pass 2026-11-28)
 13. MED — Verify (via TODO_LIST, not assumed): watchdog flake fix row from
     the 2026-10-04 report (poll-based assertion) — still open?
-14. MED — Verify: nil-logger contract test (f1, 2026-10-05 report) — done?
+14. ~~MED — Verify: nil-logger contract test (f1, 2026-10-05 report) — done?~~ verified: notify_test.go exercises the nil-logger contract (`NotifyReady(nil)`, `NotifyStopping(nil)`, `Watchdog(ctx, nil, ...)`)
 15. LOW — Post-flip runbook: remove GOPRIVATE refs so
     `pre-publish-audit.sh` exits 0 (currently expected-1).
 16. HIGH (owner-blocked) — go-public flip (F1): makes DiscordSync adoption
@@ -136,7 +136,7 @@ Nothing destroyed — but two honest misses:
 20. LOW — Consider a "docs snippets are advisory" note in CONTRIBUTING if no
     snippet gate is built.
 21. ~~LOW — Add `systemd.exec(5)`/`sd_notify(3)` man-page references to~~
-    ~~SECURITY or docs footer for discoverability.~~ routed to TODO_LIST.md (Cite sd_notify(3) in `docs/supervision.md` next to its existing systemd.exec(5) reference) (docs-health pass 2026-11-28)
+    ~~SECURITY or docs footer for discoverability.~~ done at `22811e0` (docs-health pass 2026-11-28)
 22. LOW — ROADMAP: tmpfiles helper or NixOS module template generator?
     (probably YAGNI — decide at harvest).
 23. LOW — Roadmap idea from session: expose socket path in $NOTIFY messages

@@ -165,8 +165,8 @@ Nothing catastrophic: no data loss, no re-tagged or moved release tag, no broken
 24. Consider `TransportErrorKind` gaining `PermissionDenied` (EACCES) for socket-mode mistakes. **→ ROADMAP theme 2 (TransportErrorKind PermissionDenied)**
 25. ~~Consider `ProbeUntilAlive` taking a per-probe timeout option instead of the fixed `DefaultProbeTimeout`.~~ routed to ROADMAP.md (theme 2, raw idea: a per-probe timeout option for ProbeUntilAlive; wait.go still uses DefaultProbeTimeout) (docs-health pass 2026-11-28)
 26. Consider `WaitForSocket` taking a network argument (TCP parity with `NewServer`).
-27. Add `-shuffle=on` to CI tests to catch order dependencies (two timing fixes in PR 5 hint at them).
-28. Add a nightly `-count=15` run for the timing-sensitive socket/notify tests. **→ TODO_LIST documentation and gates (nightly timing run)**
+27. ~~Add `-shuffle=on` to CI tests to catch order dependencies (two timing fixes in PR 5 hint at them).~~ done at `c7a357c`
+28. ~~Add a nightly `-count=15` run for the timing-sensitive socket/notify tests. **→ TODO_LIST documentation and gates (nightly timing run)**~~ done at `c7a357c`
 29. Update the `Verify pkg.go.dev rendering` TODO row with the current v0.5.0 facts.
     ~~30. Annotate the five unannotated status reports (docs-health ANNOTATE) so `check-docs` can go green.~~ done — 2026-11-27 (five reports annotated; corpus archived)
     ~~31. Add `check-docs` to `nix flake check` or CI so it cannot rot again.~~ done — check-docs now runs in the CI nix job
@@ -184,7 +184,7 @@ Nothing catastrophic: no data loss, no re-tagged or moved release tag, no broken
 37. Set a policy for v0.x GitHub releases: `--prerelease` (current) vs "latest" badge; document it once.
 38. Verify the new `v0.5.0` `go.mod` floor against `gvac`'s POISONERS registry and update that list if the floor stands.
 39. Record the go-codec floor rationale in the go-codec repo (its version contract is now a downstream floor).
-40. Add a consumer smoke test script — `scripts/consumer-smoke.sh` — that runs `go get` against the newest tag in a scratch module.
+40. ~~Add a consumer smoke test script — `scripts/consumer-smoke.sh` — that runs `go get` against the newest tag in a scratch module.~~ done at `c7a357c`
 41. Decide whether `WriteJSONWithCodec`/`WriteErrorfWithCodec` should be flagged in FEATURES with their own row rather than sharing one.
     ~~48. Re-measure coverage after the consumer-driven changes and keep `FEATURES.md:13` honest.~~ done — 96.7% re-measured 2026-11-27
 42. ~~Clean the temp artifacts from this session (`/tmp/jsonprobe`, `/tmp/release-verify-050`, `/tmp/cover.out`, `/tmp/go-daemon-v0.5.0-notes.md`).~~ moot: none of the four host paths exists any more (checked 2026-11-28) (docs-health pass 2026-11-28)

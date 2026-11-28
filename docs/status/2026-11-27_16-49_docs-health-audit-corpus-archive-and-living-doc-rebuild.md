@@ -258,8 +258,8 @@ force-push, no commit. The honest failures:
 12. ~~Extend `FuzzResolveResponseCodec` with the injected-codec dimension.~~ done (FuzzResolveResponseCodec in `negotiation_contract_test.go` also iterates a JSONv2Codec request codec; 60 s soak green) (docs-health pass 2026-11-28)
 13. Add godoc examples for `JSONv2Codec` and the codec-aware writers.
 14. Test `JSONv2Codec` with nil option elements.
-15. Add the nightly `-count=15` timing run.
-16. Add `-shuffle=on` to CI tests.
+15. ~~Add the nightly `-count=15` timing run.~~ done at `c7a357c`
+16. ~~Add `-shuffle=on` to CI tests.~~ done at `c7a357c`
 17. ~~Bump `nextd` to v0.5.0 and `go 1.27.2`.~~ done (nextd commit fe57b39: go-daemon v0.5.0, go 1.27.2) (docs-health pass 2026-11-28)
 18. Audit pdd DTOs for `time.Duration`/nil slices, then bump it to v0.5.0.
 19. Move the flake's Go to 1.27.4 when nixpkgs ships it.
@@ -276,15 +276,15 @@ force-push, no commit. The honest failures:
 30. Clean the stale worktrees under the sibling rows directory.
 31. Decide whether v0.5.0's release notes should mention public availability.
 32. ~~Re-check Dependabot opens PRs on the now-public repo.~~ routed to TODO_LIST.md (Re-check that Dependabot opens PRs on the now-public repo; no Dependabot PR since the 2026-11-27 flip) (docs-health pass 2026-11-28)
-33. Add `scripts/consumer-smoke.sh` (scratch `go get` of the newest tag).
+33. ~~Add `scripts/consumer-smoke.sh` (scratch `go get` of the newest tag).~~ done at `c7a357c`
 34. Add a "public since 2026-11-27" line to the README install section.
 35. Have pdd adopt `Vary: Accept` for its dual-encoding responses.
 36. Have pdd replace its private `classifyTransportError` with `ClassifyTransportError`.
 37. Have pdd switch error writes to `WriteErrorfWithCodec`.
 38. Add the art-dupl accepted-clone baseline gate.
 39. Decide branching-flow adopt/reject as a standing gate.
-40. Pin the erraudit known-dismissed baseline in a durable artifact.
-41. Fix the watchdog timing flake (`TestWatchdog_SendsWatchdogNotifications`).
+40. ~~Pin the erraudit known-dismissed baseline in a durable artifact.~~ done at `697030f`
+41. ~~Fix the watchdog timing flake (`TestWatchdog_SendsWatchdogNotifications`).~~ done at `898e97e` (before this item was written)
 42. Sweep the repo for bare type assertions and record verdicts.
 43. Assert pool reuse across both codec paths in `TestWriteEncoded_JSONAndCBOR`.
 44. Benchmark the pooled-buffer write path.

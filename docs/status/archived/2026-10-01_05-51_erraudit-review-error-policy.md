@@ -125,7 +125,7 @@ Nothing shipped broken. The honest failure-mode entry:
 
 1. ~~Register flight-recorder metrics only after `flightrecorder.New` succeeds~~
    ~~(or `prometheus.Register` + unregister-on-failure) — flightrecorder.go:216~~
-   ~~vs :265. [TODO_LIST]~~ routed to TODO_LIST.md (Register flight-recorder metrics only after flightrecorder.New succeeds; `flightrecorder.go` still calls reg.MustRegister first) (docs-health pass 2026-11-28)
+   ~~vs :265. [TODO_LIST]~~ done at `58f956e` (docs-health pass 2026-11-28)
 2. Add regression test: failed `NewFlightRecorder` leaves the registry clean;
    retry with the same registry does not panic. [TODO_LIST]
 3. ~~Gate the in-flight sse_test.go refactor (owner-dependent): `go test ./...~~
@@ -145,9 +145,9 @@ go-error-modernization recipe — pending question 1. [TODO_LIST]
 hygiene 0/0/0, depth 3) in FEATURES.md quality notes for future diffing.
 [TODO_LIST]
 9. ~~Pin the erraudit binary version in tooling (source of the binary is~~
-~~unverified this session). [TODO_LIST]~~ routed to TODO_LIST.md (Pin the erraudit binary version in tooling and document the audit-vs-lint mode protocol; covers item 14) (docs-health pass 2026-11-28)
+~~unverified this session). [TODO_LIST]~~ done at `697030f` (docs-health pass 2026-11-28)
 10. ~~Add message-wording stability to the release checklist (consumer~~
-~~substring-matches Validate() errors). [TODO_LIST]~~ routed to TODO_LIST.md (Add message-wording stability to the release checklist: consumers substring-match Validate() errors, so error strings are API) (docs-health pass 2026-11-28)
+~~substring-matches Validate() errors). [TODO_LIST]~~ done at `22811e0` (docs-health pass 2026-11-28)
 11. Investigate erraudit project-config support (per-cluster ignore rules) so
 audit mode needs fewer blanket flags; capability unverified. [ROADMAP]
 12. ~~Add erraudit to the BuildFlow toolchain org-wide — pending question 1.~~ routed to ROADMAP.md (theme 3, fleet pointer: erraudit in the BuildFlow toolchain) (docs-health pass 2026-11-28)
@@ -158,7 +158,7 @@ audit mode needs fewer blanket flags; capability unverified. [ROADMAP]
 mode; most ROADMAP-marked items go there, not to TODO_LIST).
 [TODO_LIST, do first]
 14. ~~Document the audit-vs-lint mode protocol (who runs which, when, and who~~
-~~may dismiss). [TODO_LIST]~~ routed to TODO_LIST.md (same row as item 9: document the audit-vs-lint mode protocol) (docs-health pass 2026-11-28)
+~~may dismiss). [TODO_LIST]~~ done at `697030f` (docs-health pass 2026-11-28)
 15. Point README/FEATURES at the error-handling contract if user-facing docs
 mention errors (unverified whether they do). [TODO_LIST]
 16. Re-run the erraudit audit after the next Go toolchain bump and compare
@@ -168,8 +168,8 @@ against the 2026-10-01 baseline (date recorded in AGENTS.md).
 **Decide (needs owner input — see section g)**
 17. ~~Org-wide samber/oops stance: permanent stdlib-errors for mechanism~~
 ~~libraries, or transitional before oops adoption? [ROADMAP, Q2]~~ routed to ROADMAP.md (theme 3, owner decision: org-wide samber/oops stance) (docs-health pass 2026-11-28)
-18. CI gating policy for erraudit here (enforced vs advisory vs manual).
-[ROADMAP, Q1]
+18. ~~CI gating policy for erraudit here (enforced vs advisory vs manual).~~
+~~[ROADMAP, Q1]~~ decided by constraint 2026-11-28: manual for now, the tool's module is private, so `scripts/erraudit-audit.sh` stays a local command and is not a CI gate here
 19. go-error-family direct adoption for go-daemon (mechanism library may
 legitimately stay family-free; the only Rejection classification seen is
 the tool's own exit condition). [ROADMAP]
@@ -192,10 +192,10 @@ into its own type to make the #1 fix structural. [ROADMAP]
 [ROADMAP]
 26. ~~Upstream erraudit: generic_return noise on pure-wrap methods — same gate.~~ routed to ROADMAP.md (theme 3, cross-repo pointer: upstream erraudit report, same gate as item 25) (docs-health pass 2026-11-28)
 [ROADMAP]
-27. Ensure test for `NewFlightRecorder` failure path exists alongside #2.
-[TODO_LIST, with #2]
-28. Sanity-check placement of the new AGENTS.md bullets in the next
-docs-health pass (Conventions vs Gotchas). [TODO_LIST]
+27. ~~Ensure test for `NewFlightRecorder` failure path exists alongside #2.~~
+~~[TODO_LIST, with #2]~~ done at `58f956e`
+28. ~~Sanity-check placement of the new AGENTS.md bullets in the next~~
+~~docs-health pass (Conventions vs Gotchas). [TODO_LIST]~~ done at `22811e0`: the protocol sits under Conventions, the tool lessons under Gotchas
 29. ~~Re-run `nix run .#check-docs` over the merged state of this report +~~
 ~~concurrent sse_test.go work once committed. [TODO_LIST]~~ done (check-docs runs in the CI nix job, `.github/workflows/ci.yml`) (docs-health pass 2026-11-28)
 30. Confirm the foreign AGENTS.md bullet (ParseSSEData dispatch-shape) and
