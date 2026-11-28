@@ -161,7 +161,7 @@ Nothing catastrophic: no data loss, no re-tagged or moved release tag, no broken
 20. Decide whether `WriteEncoded(w, status, nil, v)` should default instead of panicking; cover whichever way with a test.
 21. Add a godoc example for `WriteJSONWithCodec` / `WriteErrorfWithCodec` showing a negotiated-codec handler.
 22. Add the same round trip to the README quickstart (it currently only shows default-codec writes).
-23. Add a no-op-injection test proving `WriteErrorfWithCodec` never regresses to v1 when a JSONv2Codec is passed.
+23. ~~Add a no-op-injection test proving `WriteErrorfWithCodec` never regresses to v1~~ ~~when a JSONv2Codec is passed.~~ done at `d0b8259`: `TestWriteErrorfWithCodec`, the case "injected JSONv2Codec writes the JSON envelope"
 24. Consider `TransportErrorKind` gaining `PermissionDenied` (EACCES) for socket-mode mistakes. **→ ROADMAP theme 2 (TransportErrorKind PermissionDenied)**
 25. ~~Consider `ProbeUntilAlive` taking a per-probe timeout option instead of the fixed `DefaultProbeTimeout`.~~ routed to ROADMAP.md (theme 2, raw idea: a per-probe timeout option for ProbeUntilAlive; wait.go still uses DefaultProbeTimeout) (docs-health pass 2026-11-28)
 26. Consider `WaitForSocket` taking a network argument (TCP parity with `NewServer`).

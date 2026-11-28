@@ -16,8 +16,9 @@
 > workflows, the erraudit baseline, the consumer smoke test); they live in
 > [CHANGELOG.md](CHANGELOG.md). Every row was checked against the code before
 > it landed. Cross-repo items carry a `(repo: …)` tag and route through
-> [ROADMAP.md](ROADMAP.md) theme 3. What is left waits on an owner decision
-> or on another repository.
+> [ROADMAP.md](ROADMAP.md) theme 3. What is left is four session
+> follow-ups plus work that waits on an owner decision or on another
+> repository.
 
 ## Status legend
 
@@ -26,6 +27,16 @@
 | 🔴 `TODO`        | Not started. Needs doing.                               |
 | 🟡 `IN_PROGRESS` | Actively being worked on.                               |
 | 🔵 `BLOCKED`     | External dependency or decision needed before it moves. |
+
+## Session follow-ups
+
+| Task                                                                                                                                                                   | Status    | Impact        | Effort | Evidence                                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Run `ci.yml` on demand (`gh workflow run ci.yml --ref master`) so the consumer smoke executes on a runner against the newest tag                                       | 🔴 `TODO` | release trust | XS     | `scripts/consumer-smoke.sh` ran only locally so far; its CI step needs a first run on a runner                                                                                |
+| Prove the `v*` tag trigger with a non-release probe tag (a `v*` name that is not a semantic version), then delete the tag                                              | 🔴 `TODO` | release trust | XS     | no tag was pushed since the trigger was added; the module proxy ignores a tag that is not a semantic version                                                                  |
+| Verify the nix store cache hit on the next CI run and compare the nix job time with the 2m51s of run 46149285996; remove the cache step if the job stays slower        | 🔴 `TODO` | CI            | XS     | cold in runs 46160022446 and 46161102674 (nix job 4m17s and 5m08s); the save ran only at the end of the second                                                                |
+| Re-run the `v0.5.0` tag workflow on demand now that billing is back (`gh workflow run ci.yml --ref v0.5.0`); if it fails, fix forward in v0.5.1 and never move the tag | 🔴 `TODO` | release trust | XS     | `docs/status/2026-11-27_15-32` #11 asked for it while every run died on Actions billing; the workflow file at the tag has no tag trigger, so only the on-demand run can do it |
+| Add a negative test for `scripts/pre-publish-audit.sh`: a planted private key is reported by rule and path and never printed                                           | 🔴 `TODO` | security      | S      | a grep option-parsing bug silenced the private-key rule for two local runs on 2026-11-28; only shellcheck covers the script                                                   |
 
 ## Release follow-ups
 

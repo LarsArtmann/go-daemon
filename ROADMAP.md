@@ -90,6 +90,12 @@ provenance and the ledger convention in this repo's AGENTS; and a
 `release-check --require-clean` mode plus a binary overlay or cached build
 for the Go toolchain, both under theme 5.
 
+Two docs-gates observations from the 2026-11-28 backlog session (fleet
+pointer, docs-gates repo): the freshness rule passes on coincidental token
+matches against any living line, so it flipped twelve items when CHANGELOG
+and TODO_LIST were edited; and `annotate.go status-items` strikes only the
+first line of a wrapped item.
+
 ### 4. Public presence
 
 The repository is public since 2026-11-27. The store front is the minimum
