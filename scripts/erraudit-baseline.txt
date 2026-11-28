@@ -1,0 +1,17 @@
+# erraudit audit-mode baseline: findings this repository dismissed on purpose.
+# One row per (rule, file) group: rule<TAB>file<TAB>count<TAB>reason. Counts are mechanical;
+# `scripts/erraudit-audit.sh --write` maintains them. The reason is the part that matters.
+# Reviewed 2026-10-01 (26 findings, 0 actionable); re-baselined 2026-11-28 against erraudit v0.8.0.
+# rule	file	count	reason
+context_loss	flightrecorder.go	3	the values the wraps omit are the Prometheus collector objects (snapshotsTotal, snapshotDuration), not diagnostic context: printing them would put pointers in the message
+generic_return	flightrecorder.go	3	Start, Snapshot and SnapshotToFile return the wrapped recorder error; a concrete type would add nothing the caller can branch on that errors.Is cannot, and the signatures are public API
+generic_return	socket.go	2	Start and listen return wrapped listener errors; Start's error return is public API and changing it would break every consumer
+generic_return	sse.go	2	consumePending and fill are unexported line-reader helpers whose errors are wrapped again by the exported ParseSSEData
+generic_return	wait.go	1	pollUntil is an unexported helper whose error is wrapped again by the exported wait functions
+ignored	socket.go	3	best-effort cleanup on error paths with an explicit `_ =` intent marker: removing the socket file, closing a listener whose chmod failed, closing a probe response body
+ignored	wait.go	1	best-effort cleanup with an explicit `_ =` intent marker: closing a finished probe connection
+ignored	write.go	1	the response body write after WriteHeader: the status line is already sent, so there is nothing left to report
+stdlib_constructor	flightrecorder.go	9	stdlib-only error policy (AGENTS.md Conventions): no samber/oops in this module; the exported ErrFR sentinels are API and the wraps name the stage that failed
+stdlib_constructor	socket.go	5	stdlib-only error policy (AGENTS.md Conventions): no samber/oops in this module; the exported ErrHandlerRequired sentinel is API and the wraps carry the socket path and stage
+stdlib_constructor	sse.go	3	stdlib-only error policy (AGENTS.md Conventions): no samber/oops in this module; the wraps carry the reader error and the size cap
+stdlib_constructor	wait.go	1	stdlib-only error policy (AGENTS.md Conventions): no samber/oops in this module; the wrap names the wait that ended

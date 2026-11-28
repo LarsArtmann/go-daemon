@@ -30,6 +30,18 @@ import (
 // Wire it into negotiation with WithJSONCodec(JSONv2Codec{...}). It reports
 // codec.EncodingJSON, so ContentTypeFor and WriteEncoded treat it exactly
 // like the default JSON codec, including the zero-allocation buffer path.
+//
+// JSONv2Codec cannot satisfy go-codec's codec.DeterministicCodec, the marker
+// interface for codecs whose Encode output is byte-deterministic and safe for
+// cryptographic signing. The interface is closed: it embeds Codec plus the
+// unexported signingSafe() method, so only codecs defined inside go-codec can
+// implement it. As of go-codec v0.3.3 no exported go-codec function takes a
+// DeterministicCodec; the interface exists so that signing code can accept it
+// at compile time (go-codec's doc.go). A consumer that needs the interface
+// must use one of go-codec's own codec types: CBORCodec or CBORCompactCodec
+// always, JSONCodec in the v2 build. JSONv2Codec with json.Deterministic(true)
+// still produces deterministic output; it only cannot say so at the type
+// level.
 type JSONv2Codec struct {
 	// MarshalOptions configure Encode and EncodeToBuffer, e.g.
 	// json.Deterministic(true) or encoding/json.FormatDurationAsNano(true).
