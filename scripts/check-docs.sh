@@ -76,7 +76,7 @@ fresh_report() {
 	yesterday_utc="$(date -u -d yesterday +%F 2>/dev/null || date -u -v-1d +%F 2>/dev/null || echo "$today_utc")"
 	# ISO dates compare lexicographically: "not older than yesterday"
 	# covers today and any future-dated file.
-	[[ "$d" > "$yesterday" || "$d" == "$yesterday" || \
+	[[ "$d" > "$yesterday" || "$d" == "$yesterday" ||
 		"$d" > "$yesterday_utc" || "$d" == "$yesterday_utc" ]]
 }
 

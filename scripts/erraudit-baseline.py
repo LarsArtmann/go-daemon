@@ -58,7 +58,13 @@ def load_findings(path):
         if not rule or not file:
             die(f"finding in {path} lacks rule or position.file")
         base = Path(file).name
-        detail = (base, pos.get("line", 0), str(finding.get("message", "")).splitlines()[0] if finding.get("message") else "")
+        detail = (
+            base,
+            pos.get("line", 0),
+            str(finding.get("message", "")).splitlines()[0]
+            if finding.get("message")
+            else "",
+        )
         groups.setdefault((rule, base), []).append(detail)
     return doc["tool"], groups
 
@@ -103,7 +109,9 @@ def diff(tool, groups, rows):
     for rule, file in gone:
         lines.append(f"GONE\t{rule}\t{file}\t(baseline {rows[(rule, file)][0]})")
     for rule, file in count:
-        lines.append(f"COUNT\t{rule}\t{file}\tbaseline {rows[(rule, file)][0]}, now {len(groups[(rule, file)])}")
+        lines.append(
+            f"COUNT\t{rule}\t{file}\tbaseline {rows[(rule, file)][0]}, now {len(groups[(rule, file)])}"
+        )
         lines += [f"    {f}:{n}  {msg}" for f, n, msg in groups[(rule, file)]]
     for rule, file in unreasoned:
         lines.append(f"UNREASONED\t{rule}\t{file}\t{rows[(rule, file)][1]}")
@@ -134,7 +142,7 @@ def write_baseline(comments, rows, groups):
             rows[key] = [len(groups[key]), TODO_REASON]
     for comment in comments:
         out.append(comment)
-    for (rule, file) in sorted(rows):
+    for rule, file in sorted(rows):
         count, reason = rows[(rule, file)]
         out.append(f"{rule}\t{file}\t{count}\t{reason}")
     return "\n".join(out) + "\n", kept, updated, added, removed
@@ -154,8 +162,10 @@ def run(argv):
         if not mismatched:
             print("erraudit audit: matches the baseline")
             return 0
-        print("fix a NEW finding, or dismiss it with `write` and replace its TODO reason; "
-              "remove GONE rows; then re-run")
+        print(
+            "fix a NEW finding, or dismiss it with `write` and replace its TODO reason; "
+            "remove GONE rows; then re-run"
+        )
         return 1
     if Path(baseline_path).exists():
         comments, rows = load_baseline(baseline_path)
@@ -163,8 +173,10 @@ def run(argv):
         comments, rows = HEADER, {}
     text, kept, updated, added, removed = write_baseline(comments, rows, groups)
     Path(baseline_path).write_text(text, encoding="utf-8")
-    print(f"baseline written: {kept} kept, {updated} count updated, "
-          f"{added} added (need a reason), {removed} removed (no longer reported)")
+    print(
+        f"baseline written: {kept} kept, {updated} count updated, "
+        f"{added} added (need a reason), {removed} removed (no longer reported)"
+    )
     return 0
 
 

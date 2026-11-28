@@ -23,23 +23,41 @@ def findings_doc(groups):
         "tool": {"name": "erraudit", "version": "v0.8.0"},
         "summary": {},
         "findings": [
-            {"rule": rule, "severity": "error", "message": "m",
-             "position": {"file": f"/repo/{file}", "line": line, "column": 1, "offset": 0}}
+            {
+                "rule": rule,
+                "severity": "error",
+                "message": "m",
+                "position": {
+                    "file": f"/repo/{file}",
+                    "line": line,
+                    "column": 1,
+                    "offset": 0,
+                },
+            }
             for rule, file, line in groups
         ],
     }
 
 
 def baseline_text(rows):
-    return "".join(f"{rule}\t{file}\t{count}\treason here\n" for rule, file, count in rows)
+    return "".join(
+        f"{rule}\t{file}\t{count}\treason here\n" for rule, file, count in rows
+    )
 
 
 class ErrauditBaselineTest(unittest.TestCase):
     def run_cli(self, mode, findings, baseline, cwd):
         proc = subprocess.run(
-            [sys.executable, str(Path(__file__).with_name("erraudit-baseline.py")),
-             mode, str(findings), str(baseline)],
-            capture_output=True, text=True, cwd=cwd,
+            [
+                sys.executable,
+                str(Path(__file__).with_name("erraudit-baseline.py")),
+                mode,
+                str(findings),
+                str(baseline),
+            ],
+            capture_output=True,
+            text=True,
+            cwd=cwd,
         )
         return proc.returncode, proc.stdout + proc.stderr
 
@@ -108,9 +126,19 @@ class ErrauditBaselineTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             fpath = Path(tmp) / "f.json"
             bpath = Path(tmp) / "b.txt"
-            fpath.write_text(json.dumps(findings_doc([
-                ("b", "b.go", 1), ("a", "a.go", 3), ("a", "a.go", 4), ("new", "n.go", 9),
-            ])), encoding="utf-8")
+            fpath.write_text(
+                json.dumps(
+                    findings_doc(
+                        [
+                            ("b", "b.go", 1),
+                            ("a", "a.go", 3),
+                            ("a", "a.go", 4),
+                            ("new", "n.go", 9),
+                        ]
+                    )
+                ),
+                encoding="utf-8",
+            )
             bpath.write_text(
                 "# keep me\n" + baseline_text([("a", "a.go", 1), ("gone", "g.go", 2)]),
                 encoding="utf-8",
@@ -121,8 +149,10 @@ class ErrauditBaselineTest(unittest.TestCase):
             text = bpath.read_text(encoding="utf-8")
         lines = text.splitlines()
         self.assertEqual(lines[0], "# keep me")
-        self.assertEqual([ln.split("\t")[0] for ln in lines if not ln.startswith("#")],
-                         ["a", "b", "new"])
+        self.assertEqual(
+            [ln.split("\t")[0] for ln in lines if not ln.startswith("#")],
+            ["a", "b", "new"],
+        )
         self.assertIn("a.go\t2\treason here", text)
         self.assertNotIn("g.go", text)
         self.assertIn(mod.TODO_REASON, text)
@@ -131,7 +161,9 @@ class ErrauditBaselineTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             fpath = Path(tmp) / "f.json"
             bpath = Path(tmp) / "b.txt"
-            fpath.write_text(json.dumps(findings_doc([("r", "a.go", 1)])), encoding="utf-8")
+            fpath.write_text(
+                json.dumps(findings_doc([("r", "a.go", 1)])), encoding="utf-8"
+            )
             code, out = self.run_cli("write", fpath, bpath, tmp)
             self.assertEqual(code, 0)
             text = bpath.read_text(encoding="utf-8")
@@ -147,8 +179,11 @@ class ErrauditBaselineTest(unittest.TestCase):
             self.assertEqual(code, 0)
             code, out = self.run_cli("check", REAL_FINDINGS, bpath, tmp)
             self.assertEqual(code, 1)
-            report = [ln for ln in out.splitlines()
-                      if ln.startswith(("NEW", "GONE", "COUNT", "UNREASONED"))]
+            report = [
+                ln
+                for ln in out.splitlines()
+                if ln.startswith(("NEW", "GONE", "COUNT", "UNREASONED"))
+            ]
             self.assertTrue(report)
             self.assertTrue(all(ln.startswith("UNREASONED") for ln in report), out)
 
