@@ -16,6 +16,12 @@ import (
 // parser is wrong unless the divergence is justified by the framing-only
 // mechanism itself (none is expected — everything the corpus pins about
 // dispatch and data payloads is framing).
+//
+// This corpus test pins the wire-format vectors exported by the dependency;
+// TestParseSSEData_Dispatch in sse_test.go pins go-daemon's dispatch shapes
+// with one row per WHATWG "Interpreting an event stream" rule; the
+// max-event-bytes and scanner-error cases live in their own test functions
+// in sse_test.go.
 func TestParseSSEData_CorpusConformance(t *testing.T) {
 	t.Parallel()
 

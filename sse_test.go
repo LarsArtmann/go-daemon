@@ -14,51 +14,61 @@ func TestParseSSEData_Dispatch(t *testing.T) {
 		name string
 		wire string
 		want []string
+		spec string
 	}{
 		{
 			name: "single data line dispatches its payload",
 			wire: "data: hello\n\n",
 			want: []string{"hello"},
+			spec: "9.2.6 Interpreting an event stream: the data field appends the value plus a newline to the data buffer; a blank line dispatches the event",
 		},
 		{
 			name: "multi-line data joins with \\n",
 			wire: "data: line1\ndata: line2\n\n",
 			want: []string{"line1\nline2"},
+			spec: "9.2.6 Interpreting an event stream: each data field appends the value plus a single LF; dispatch removes the final trailing LF",
 		},
 		{
 			name: "comment frames are ignored",
 			wire: ": heartbeat\ndata: hello\n\n",
 			want: []string{"hello"},
+			spec: "9.2.6 Interpreting an event stream: a line starting with a U+003A COLON character is ignored",
 		},
 		{
 			name: "exactly one leading space is stripped",
 			wire: "data:nospace\n\n",
 			want: []string{"nospace"},
+			spec: "9.2.6 Interpreting an event stream: if the field value starts with a U+0020 SPACE character, remove it from the value",
 		},
 		{
 			name: "multiple events dispatch in order",
 			wire: "data: first\n\ndata: second\n\n",
 			want: []string{"first", "second"},
+			spec: "9.2.6 Interpreting an event stream: each blank line dispatches the event and resets the data buffer, so blocks dispatch in stream order",
 		},
 		{
 			name: "only one leading space is stripped per spec",
 			wire: "data:  two\n\n",
 			want: []string{" two"},
+			spec: "9.2.6 Interpreting an event stream: exactly one leading U+0020 SPACE is removed from the field value; additional spaces remain part of the data",
 		},
 		{
 			name: "event/id/retry fields are ignored",
 			wire: "event: update\nid: 7\nretry: 1000\ndata: payload\n\n",
 			want: []string{"payload"},
+			spec: "9.2.6 Interpreting an event stream: processing the field sets the event type / last event ID / reconnection time buffers, but only the data buffer contributes to the dispatched payload",
 		},
 		{
 			name: "undispatched data is not emitted at stream end",
 			wire: "data: hello\n",
 			want: nil,
+			spec: "9.2.6 Interpreting an event stream: once the end of the file is reached, any pending data must be discarded — the end of the stream does not dispatch an event",
 		},
 		{
 			name: "empty data value dispatches an empty payload",
 			wire: "data:\n\n",
 			want: []string{""},
+			spec: "9.2.6 Interpreting an event stream: a line with no colon still processes the whole line as field name with empty value; the appended-then-stripped LF yields an empty data payload on dispatch",
 		},
 	}
 
