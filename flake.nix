@@ -77,7 +77,7 @@
               pname = "go-daemon";
               version = self.shortRev or self.dirtyShortRev or "dev";
               inherit src;
-              vendorHash = "sha256-LHju8yvGTXm8lgFJKotvPqWZJUpSj/tiK8EUisuHJws=";
+              vendorHash = "sha256-hsC9M+Y4a3TtkaWm5ncckAkMJVbFa1cDqwE3CF18wIk=";
               proxyVendor = false;
               env = {
                 inherit GOWORK GOTOOLCHAIN;
