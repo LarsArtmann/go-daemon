@@ -192,6 +192,23 @@ toolchain; probe behavior, not the tag.
   source-preparation wrapper, and deploy key are gone from the primary
   consumer; there is no flake-rev-vs-`go.mod` drift hazard any more.
   See `docs/decisions/2026-11-27_visibility-flip.md`.
+- **Consumer rollouts live in a status report, not here.** The 2026-11-29
+  one (`docs/status/2026-11-29_11-20_consumer-rollout-…`) landed v0.5.0 and
+  the input removal in eight consumers: journal, go-credentials-store,
+  go-compliance, PapDashboard, media-atlas, bank-sync, overview,
+  Code-To-CV-Agent. Open remainder is in `TODO_LIST.md` (CV, profileagent,
+  SystemNix, overview's pdd input).
+- **`project-dependency-graph who-uses` over-reports indirect consumers.**
+  It reads each local checkout's current `go.mod`, not the required version:
+  on 2026-11-29 six of its 16 entries did not resolve this module at all.
+  Confirm every entry with `go list -m github.com/LarsArtmann/go-daemon`
+  inside that repository before treating it as a consumer.
+- **A flake input that is also a `replace` target changes the nix binary.**
+  overview's `git+ssh` go-daemon input fed a `./_local_deps/go-daemon
+  (devel)` replace, so its nix binary ran a master snapshot while `go build`
+  resolved the release tag its `project-discovery-daemon` pin requires. When
+  a consumer drops such an input, run `go version -m` on the old and new
+  store outputs and compare the module lines, not only the file hashes.
 - The SSE parser is framing-only on purpose (mechanism vs policy); payload
   decoding lives with consumers.
 - Version bumps should follow the primary consumer's needs — its nix build

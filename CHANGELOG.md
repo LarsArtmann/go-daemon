@@ -43,6 +43,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   demand): gitleaks over the full history, plus `scripts/pre-publish-audit.sh`.
 - `nix develop -c check-scripts` (`scripts/check-scripts.sh`): `bash -n` and
   shellcheck over every `scripts/*.sh`, also a step of `release-check` and CI.
+- Consumer rollout record for v0.5.0 (2026-11-29,
+  `docs/status/2026-11-29_11-20_consumer-rollout-go-daemon-v050-all-eight-landed.md`):
+  eight consumers pin v0.5.0 or drop the `git+ssh` flake input that the
+  private era needed (journal, go-credentials-store, go-compliance,
+  PapDashboard, media-atlas, bank-sync, overview, Code-To-CV-Agent). No
+  library change.
 - `scripts/erraudit-audit.sh`: erraudit v0.8.0 in audit mode, pinned and
   diffed against `scripts/erraudit-baseline.txt`, the list of every dismissed
   finding group with its reason (`scripts/erraudit-baseline.py` compares, and
